@@ -5,6 +5,12 @@ target/
 .idea/
 *.iml
 
+# VS Code
+.vscode/
+
+# Compiled classes
+*.class
+
 # Logs
 *.log
 
