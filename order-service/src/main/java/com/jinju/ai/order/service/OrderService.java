@@ -1,6 +1,7 @@
 package com.jinju.ai.order.service;
 
 import com.jinju.ai.order.dto.CreateOrderRequest;
+import com.jinju.ai.order.event.OrderEventPublisher;
 import com.jinju.ai.order.model.Order;
 import com.jinju.ai.order.repository.OrderRepository;
 import org.springframework.http.HttpStatus;
@@ -11,15 +12,19 @@ import org.springframework.web.server.ResponseStatusException;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderEventPublisher orderEventPublisher;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, OrderEventPublisher orderEventPublisher) {
         this.orderRepository = orderRepository;
+        this.orderEventPublisher = orderEventPublisher;
     }
 
     public Order create(CreateOrderRequest request) {
         Order order = new Order(request.userId(), request.product(),
                 request.quantity(), request.amount());
-        return orderRepository.save(order);
+        Order saved = orderRepository.save(order);
+        orderEventPublisher.publishOrderCreated(saved);
+        return saved;
     }
 
     public Order get(Long id) {
